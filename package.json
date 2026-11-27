@@ -1,0 +1,54 @@
+{
+  "name": "@brutal-nan/tonejs-instruments",
+  "version": "1.0.0",
+  "description": "Free instrument samples for Tone.js 14.7+ / 15 (ES module, TypeScript types, load on demand). Maintained fork of nbrosowsky/tonejs-instruments.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./maps": {
+      "types": "./dist/maps.d.ts",
+      "import": "./dist/maps.js"
+    },
+    "./classic": "./Tonejs-Instruments.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "Tonejs-Instruments.js",
+    "sample-source-info.txt"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "generate": "node scripts/generate-instruments.mjs",
+    "build": "npm run generate && tsc",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "peerDependencies": {
+    "tone": ">=14.7.0"
+  },
+  "devDependencies": {
+    "tone": "15.1.22",
+    "typescript": "^5.9.3"
+  },
+  "keywords": [
+    "tonejs",
+    "tone",
+    "web-audio",
+    "samples",
+    "sampler",
+    "instruments",
+    "music"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BRUTAL-NAN/tonejs-instruments.git"
+  },
+  "license": "MIT",
+  "author": "N.P. Brosowsky (original), BRUTAL.NAN (fork)"
+}

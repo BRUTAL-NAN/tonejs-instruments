@@ -1,5 +1,57 @@
 # tonejs-instruments
 
+> **Maintained fork** of [nbrosowsky/tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by N.P. Brosowsky, kept working with current Tone.js (14.7+ and 15.x) by [BRUTAL.NAN](https://github.com/BRUTAL-NAN).
+> It adds an ES module with TypeScript types that loads each instrument only when you ask for it. The classic `SampleLibrary` script below still works as before.
+> All credit for the samples and the original library goes to the original author. Changes are offered back upstream.
+
+## ES module (this fork)
+
+Not on npm yet (it will be `@brutal-nan/tonejs-instruments`). Until then, clone this repo, run `npm install && npm run build` and copy `dist/` into your project, or import `src/` directly if your app is built with TypeScript. Tone.js 14.7 or later is needed as a peer dependency.
+
+The package contains the code only, not the 460 MB of samples. Copy the `samples/` folder (or just the instruments and formats you use) to your own server or CDN and point `baseUrl` at it.
+
+```ts
+import * as Tone from 'tone';
+import { loadInstrument, loadInstruments, noteRange } from '@brutal-nan/tonejs-instruments';
+
+// nothing is downloaded until you ask for an instrument
+const violin = await loadInstrument('violin', { baseUrl: '/samples/', release: 1 });
+violin.toDestination();
+
+button.onclick = async () => {
+  await Tone.start();                       // browsers need a click before audio starts
+  violin.triggerAttackRelease('A4', '8n');
+};
+
+// fewer samples: every 2nd/4th/6th note, Tone.Sampler pitch-shifts to fill the gaps
+const brass = await loadInstruments(['trumpet', 'trombone'], { baseUrl: '/samples/', minify: true });
+
+// only the samples needed for a range of notes
+const piano = await loadInstrument('piano', { baseUrl: '/samples/', range: ['C3', 'C5'] });
+
+noteRange('cello'); // { lowest: 'C2', highest: 'C5' }
+```
+
+| Option | |
+|---|---|
+| `baseUrl` (required) | where the `samples/` folder is served; each instrument is a subfolder |
+| `ext` | `'mp3'`, `'ogg'`, `'wav'`, or a list to try in order. Default `['mp3', 'ogg']` |
+| `minify` | `true` (same rule as the classic script) or a number n = keep every n-th sample |
+| `range` | `['C3', 'C5']`: only the samples needed for those notes |
+| any `Tone.Sampler` option | `release`, `attack`, `volume`, `curve`… |
+
+`loadInstrument` resolves with a loaded `Tone.Sampler` and rejects if a file fails to load. `INSTRUMENTS`, `INSTRUMENT_NAMES`, `noteUrls()` and `noteRange()` are also exported (from `@brutal-nan/tonejs-instruments/maps` without importing Tone), if you'd rather build the `Tone.Sampler` yourself.
+
+### Changes in this fork
+
+- Works with Tone.js 15.1+, which stopped resolving `.[mp3|ogg]` file names (every load failed with a 404)
+- Fixed sample mappings: guitar-acoustic D#4 (played D#3), guitar-nylon G5 (played G3), piano C8 (was listed as a second C7)
+- Added two unused samples: bass-electric C#5, violin G3 (the violin's lowest string)
+- `minify` no longer removes notes from the shared maps on every call, and keeps notes evenly spread by pitch
+- ES module + TypeScript types, load on demand, `range` option, tests (`npm test`)
+
+## Classic script
+
 I've been playing around with audio samples and [Tone.js](https://tonejs.github.io/) but was finding it tedious to keep writing code to load the same instrument samples.
 So I decided to put together a little code that makes it easier for me to load the instruments and a repository for all the samples I'm using.
 
